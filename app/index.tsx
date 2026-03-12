@@ -242,9 +242,9 @@ export default function ClinometerScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity 
-          activeOpacity={1} 
-          style={styles.fullScreenButton} 
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.fullScreenButton}
           onPress={step === 'base' || step === 'top' ? handleCapture : undefined}
           disabled={step !== 'base' && step !== 'top'}
         >
@@ -257,257 +257,305 @@ export default function ClinometerScreen() {
               },
             ]}
           >
-          {/* ── Header ────────────────────────────────────────────── */}
-          <View style={styles.header}>
-            <Text style={styles.appTitle}>EDGESIGHT</Text>
-            <Text style={styles.appSubtitle}>Digital Clinometer</Text>
-          </View>
-
-          {/* ── Step Progress ─────────────────────────────────────── */}
-          <View style={styles.stepBar}>
-            {steps.map((s, i) => (
-              <View key={s.key} style={styles.stepItem}>
-                <View
-                  style={[
-                    styles.stepDot,
-                    i < stepIndex && styles.stepDotDone,
-                    i === stepIndex && styles.stepDotActive,
-                  ]}
-                >
-                  {i < stepIndex && <Text style={styles.stepCheck}>✓</Text>}
-                  {i === stepIndex && (
-                    <View style={styles.stepDotInner} />
-                  )}
-                </View>
-                <Text
-                  style={[
-                    styles.stepLabel,
-                    i === stepIndex && styles.stepLabelActive,
-                    i < stepIndex && styles.stepLabelDone,
-                  ]}
-                >
-                  {s.label}
-                </Text>
-                {i < steps.length - 1 && (
-                  <View
-                    style={[
-                      styles.stepLine,
-                      i < stepIndex && styles.stepLineDone,
-                    ]}
-                  />
-                )}
-              </View>
-            ))}
-          </View>
-
-          {/* ── Distance Input Step ───────────────────────────────── */}
-          {step === 'distance' && (
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardIcon}>📏</Text>
-                <Text style={styles.cardTitle}>Horizontal Distance</Text>
-              </View>
-              <Text style={styles.cardDescription}>
-                Measure the horizontal distance from your position to the object, then enter it below.
-              </Text>
-              <View style={styles.inputRow}>
-                <TextInput
-                  style={styles.input}
-                  placeholder="0.00"
-                  placeholderTextColor={COLORS.textDim}
-                  keyboardType="decimal-pad"
-                  value={distance}
-                  onChangeText={setDistance}
-                  selectionColor={COLORS.accent}
-                />
-                <Text style={styles.inputUnit}>m</Text>
-              </View>
-              <TouchableOpacity
-                style={[
-                  styles.primaryButton,
-                  (!distance || parseFloat(distance) <= 0) &&
-                    styles.primaryButtonDisabled,
-                ]}
-                onPress={handleDistanceConfirm}
-                disabled={!distance || parseFloat(distance) <= 0}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.primaryButtonText}>Continue</Text>
-              </TouchableOpacity>
+            {/* ── Header ────────────────────────────────────────────── */}
+            <View style={styles.header}>
+              <Text style={styles.appTitle}>EDGESIGHT</Text>
+              <Text style={styles.appSubtitle}>Digital Clinometer</Text>
             </View>
-          )}
 
-          {/* ── Angle Measurement Steps ───────────────────────────── */}
-          {(step === 'base' || step === 'top') && (
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardIcon}>
-                  {step === 'base' ? '🎯' : '🔝'}
-                </Text>
-                <Text style={styles.cardTitle}>
-                  {step === 'base'
-                    ? 'Align with Object Base'
-                    : 'Align with Object Top'}
-                </Text>
-              </View>
-              <Text style={styles.cardDescription}>
-                {step === 'base'
-                  ? 'Hold the phone vertically and align the long edge with the base of the object.'
-                  : 'Now tilt the phone upward and align the long edge with the top of the object.'}
-              </Text>
-
-              {/* ── Inclinometer Gauge ──────────────────────────────── */}
-              <View style={styles.gaugeContainer}>
-                {/* Arc markings */}
-                {[-60, -45, -30, -15, 0, 15, 30, 45, 60].map((tick) => (
+            {/* ── Step Progress ─────────────────────────────────────── */}
+            <View style={styles.stepBar}>
+              {steps.map((s, i) => (
+                <View key={s.key} style={styles.stepItem}>
                   <View
-                    key={tick}
                     style={[
-                      styles.gaugeTick,
-                      {
-                        transform: [
-                          { rotate: `${tick}deg` },
-                          { translateY: -95 },
-                        ],
-                      },
-                      tick === 0 && styles.gaugeTickZero,
-                    ]}
-                  />
-                ))}
-                {[-60, -30, 0, 30, 60].map((tick) => (
-                  <Text
-                    key={`label-${tick}`}
-                    style={[
-                      styles.gaugeLabel,
-                      {
-                        transform: [
-                          { rotate: `${tick}deg` },
-                          { translateY: -75 },
-                          { rotate: `${-tick}deg` },
-                        ],
-                      },
+                      styles.stepDot,
+                      i < stepIndex && styles.stepDotDone,
+                      i === stepIndex && styles.stepDotActive,
                     ]}
                   >
-                    {tick}°
+                    {i < stepIndex && <Text style={styles.stepCheck}>✓</Text>}
+                    {i === stepIndex && (
+                      <View style={styles.stepDotInner} />
+                    )}
+                  </View>
+                  <Text
+                    style={[
+                      styles.stepLabel,
+                      i === stepIndex && styles.stepLabelActive,
+                      i < stepIndex && styles.stepLabelDone,
+                    ]}
+                  >
+                    {s.label}
                   </Text>
-                ))}
-
-                {/* Needle */}
-                <Animated.View
-                  style={[
-                    styles.needle,
-                    { transform: [{ rotate: needleRotate }] },
-                  ]}
-                >
-                  <View style={styles.needleLine} />
-                  <View style={styles.needleTip} />
-                </Animated.View>
-
-                {/* Center dot */}
-                <View style={styles.gaugeCenter} />
-              </View>
-
-              {/* ── Live Angle Readout ──────────────────────────────── */}
-              <View style={styles.angleReadout}>
-                <Text style={styles.angleValue}>
-                  {formatAngle(currentAngle)}
-                </Text>
-                <Text style={styles.angleLabel}>ELEVATION ANGLE</Text>
-              </View>
-
-              {/* ── Captured angles ─────────────────────────────────── */}
-              {baseAngle !== null && step === 'top' && (
-                <View style={styles.capturedAngle}>
-                  <Text style={styles.capturedLabel}>Base angle captured</Text>
-                  <Text style={styles.capturedValue}>
-                    {formatAngle(baseAngle)}
-                  </Text>
+                  {i < steps.length - 1 && (
+                    <View
+                      style={[
+                        styles.stepLine,
+                        i < stepIndex && styles.stepLineDone,
+                      ]}
+                    />
+                  )}
                 </View>
-              )}
+              ))}
+            </View>
 
-              {/* ── Capture Button (fallback) ──────────────────────── */}
-              <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
+            {/* ── Distance Input Step ───────────────────────────────── */}
+            {step === 'distance' && (
+              <View style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <Text style={styles.cardTitle}>Horizontal Distance</Text>
+                </View>
+                <Text style={styles.cardDescription}>
+                  Measure the horizontal distance from your position to the object, then enter it below.
+                </Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="0.00"
+                    placeholderTextColor={COLORS.textDim}
+                    keyboardType="decimal-pad"
+                    value={distance}
+                    onChangeText={setDistance}
+                    selectionColor={COLORS.accent}
+                  />
+                  <Text style={styles.inputUnit}>m</Text>
+                </View>
                 <TouchableOpacity
-                  style={styles.captureButton}
-                  onPress={handleCapture}
+                  style={[
+                    styles.primaryButton,
+                    (!distance || parseFloat(distance) <= 0) &&
+                    styles.primaryButtonDisabled,
+                  ]}
+                  onPress={handleDistanceConfirm}
+                  disabled={!distance || parseFloat(distance) <= 0}
                   activeOpacity={0.7}
                 >
-                  <View style={styles.captureButtonInner}>
-                    <Text style={styles.captureButtonIcon}>◉</Text>
-                  </View>
+                  <Text style={styles.primaryButtonText}>Continue</Text>
                 </TouchableOpacity>
-              </Animated.View>
-              <Text style={styles.captureHint}>
-                Tap <Text style={styles.captureHintBold}>ANYWHERE</Text>{' '}
-                on the screen to capture
-              </Text>
-            </View>
-          )}
-
-          {/* ── Result Step ───────────────────────────────────────── */}
-          {step === 'result' && height !== null && (
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardIcon}>📐</Text>
-                <Text style={styles.cardTitle}>Measurement Result</Text>
               </View>
+            )}
 
-              {/* Height Result */}
-              <View style={styles.resultBox}>
-                <Text style={styles.resultLabel}>ESTIMATED HEIGHT</Text>
-                <Text style={styles.resultValue}>
-                  {height.toFixed(2)}
-                </Text>
-                <Text style={styles.resultUnit}>meters</Text>
-              </View>
-
-              {/* Measurement Details */}
-              <View style={styles.detailsGrid}>
-                <View style={styles.detailItem}>
-                  <Text style={styles.detailLabel}>Distance</Text>
-                  <Text style={styles.detailValue}>{distance} m</Text>
-                </View>
-                <View style={styles.detailItem}>
-                  <Text style={styles.detailLabel}>Base Angle</Text>
-                  <Text style={styles.detailValue}>
-                    {baseAngle !== null ? formatAngle(baseAngle) : '—'}
+            {/* ── Angle Measurement Steps ───────────────────────────── */}
+            {(step === 'base' || step === 'top') && (
+              <View style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <Text style={styles.cardTitle}>
+                    {step === 'base'
+                      ? 'Align with Object Base'
+                      : 'Align with Object Top'}
                   </Text>
                 </View>
-                <View style={styles.detailItem}>
-                  <Text style={styles.detailLabel}>Top Angle</Text>
-                  <Text style={styles.detailValue}>
-                    {topAngle !== null ? formatAngle(topAngle) : '—'}
-                  </Text>
-                </View>
-              </View>
+                <Text style={styles.cardDescription}>
+                  {step === 'base'
+                    ? 'Hold the phone vertically and align the right long edge with the base of the object.'
+                    : 'Now tilt the phone upward and align the right long edge with the top of the object.'}
+                </Text>
 
-              {/* Formula note */}
-              <View style={styles.formulaBox}>
-                <Text style={styles.formulaText}>
-                  h = d × (tan(θ_top) − tan(θ_base))
+                {/* ── Inclinometer Gauge ──────────────────────────────── */}
+                <View style={styles.gaugeContainer}>
+                  {/* Arc markings */}
+                  {[-60, -45, -30, -15, 0, 15, 30, 45, 60].map((tick) => (
+                    <View
+                      key={tick}
+                      style={[
+                        styles.gaugeTick,
+                        {
+                          transform: [
+                            { rotate: `${tick}deg` },
+                            { translateY: -95 },
+                          ],
+                        },
+                        tick === 0 && styles.gaugeTickZero,
+                      ]}
+                    />
+                  ))}
+                  {[-60, -30, 0, 30, 60].map((tick) => (
+                    <Text
+                      key={`label-${tick}`}
+                      style={[
+                        styles.gaugeLabel,
+                        {
+                          transform: [
+                            { rotate: `${tick}deg` },
+                            { translateY: -75 },
+                            { rotate: `${-tick}deg` },
+                          ],
+                        },
+                      ]}
+                    >
+                      {tick}°
+                    </Text>
+                  ))}
+
+                  {/* Needle */}
+                  <Animated.View
+                    style={[
+                      styles.needle,
+                      { transform: [{ rotate: needleRotate }] },
+                    ]}
+                  >
+                    <View style={styles.needleLine} />
+                    <View style={styles.needleTip} />
+                  </Animated.View>
+
+                  {/* Center dot */}
+                  <View style={styles.gaugeCenter} />
+                </View>
+
+                {/* ── Live Angle Readout ──────────────────────────────── */}
+                <View style={styles.angleReadout}>
+                  <Text style={styles.angleValue}>
+                    {formatAngle(currentAngle)}
+                  </Text>
+                  <Text style={styles.angleLabel}>ELEVATION ANGLE</Text>
+                </View>
+
+                {/* ── Captured angles ─────────────────────────────────── */}
+                {baseAngle !== null && step === 'top' && (
+                  <View style={styles.capturedAngle}>
+                    <Text style={styles.capturedLabel}>Base angle captured</Text>
+                    <Text style={styles.capturedValue}>
+                      {formatAngle(baseAngle)}
+                    </Text>
+                  </View>
+                )}
+
+                {/* ── Capture Button (fallback) ──────────────────────── */}
+                <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
+                  <TouchableOpacity
+                    style={styles.captureButton}
+                    onPress={handleCapture}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.captureButtonInner}>
+                      <Text style={styles.captureButtonIcon}>◉</Text>
+                    </View>
+                  </TouchableOpacity>
+                </Animated.View>
+                <Text style={styles.captureHint}>
+                  Tap <Text style={styles.captureHintBold}>ANYWHERE</Text>{' '}
+                  on the screen to capture
                 </Text>
               </View>
+            )}
 
-              {/* Reset */}
-              <TouchableOpacity
-                style={styles.resetButton}
-                onPress={handleReset}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.resetButtonText}>New Measurement</Text>
-              </TouchableOpacity>
-            </View>
-          )}
+            {/* ── Result Step ───────────────────────────────────────── */}
+            {step === 'result' && height !== null && (
+              <View style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <Text style={styles.cardTitle}>Measurement Result</Text>
+                </View>
 
-          {/* ── Sensor warning ────────────────────────────────────── */}
-          {!sensorAvailable && (
-            <View style={styles.warningBox}>
-              <Text style={styles.warningText}>
-                ⚠️ Motion sensors not available on this device. Angle
-                measurement requires accelerometer access.
-              </Text>
-            </View>
-          )}
+                {/* Height Result */}
+                <View style={styles.resultBox}>
+                  <Text style={styles.resultLabel}>ESTIMATED HEIGHT</Text>
+                  <Text style={styles.resultValue}>
+                    {height.toFixed(2)}
+                  </Text>
+                  <Text style={styles.resultUnit}>meters</Text>
+                </View>
+
+                {/* ── Visual Diagram ──────────────────────────────────────── */}
+                <View style={styles.diagramBox}>
+                  {/* Person */}
+                  <View style={styles.diagramPerson}>
+                    <Text style={styles.diagramEmoji}>📱</Text>
+                    <Text style={styles.diagramPersonLabel}>You</Text>
+                  </View>
+
+                  {/* Abstract Lines representation */}
+                  <View style={styles.diagramLines}>
+                    {/* Sight lines */}
+                    <View style={styles.diagramSightLineTop} />
+                    <View style={styles.diagramSightLineBottom} />
+                    
+                    {/* Distance Line */}
+                    <View style={styles.diagramDistanceLine}>
+                       <Text style={styles.diagramDistanceBadge}>{distance}m</Text>
+                    </View>
+
+                    {/* Angles */}
+                    <View style={styles.diagramAnglesContainer} pointerEvents="none">
+                       <View style={styles.diagramAngleTopBox}>
+                          <Text style={styles.diagramAngleBadgeTop}>
+                            ∠ {topAngle !== null ? formatAngle(topAngle) : '—'}
+                          </Text>
+                       </View>
+                       <View style={styles.diagramAngleBottomBox}>
+                          <Text style={styles.diagramAngleBadgeBottom}>
+                            ∠ {baseAngle !== null ? formatAngle(baseAngle) : '—'}
+                          </Text>
+                       </View>
+                    </View>
+                  </View>
+
+                  {/* Object */}
+                  <View style={styles.diagramObjectWrap}>
+                    {topAngle !== null && (
+                      <Text style={styles.diagramHeightTop}>
+                        {Math.abs(parseFloat(distance) * Math.tan(topAngle * (Math.PI / 180))).toFixed(2)}m
+                      </Text>
+                    )}
+                    <Text style={styles.diagramHeightTotal}>{height.toFixed(2)}m</Text>
+                    {baseAngle !== null && (
+                      <Text style={styles.diagramHeightBottom}>
+                        {Math.abs(parseFloat(distance) * Math.tan(baseAngle * (Math.PI / 180))).toFixed(2)}m
+                      </Text>
+                    )}
+                    <View style={styles.diagramWall}>
+                      <Text style={{ fontSize: 18 }}>🌲</Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Measurement Details */}
+                <View style={styles.detailsGrid}>
+                  <View style={styles.detailItem}>
+                    <Text style={styles.detailLabel}>Distance</Text>
+                    <Text style={styles.detailValue}>{distance} m</Text>
+                  </View>
+                  <View style={styles.detailItem}>
+                    <Text style={styles.detailLabel}>Base Angle</Text>
+                    <Text style={styles.detailValue}>
+                      {baseAngle !== null ? formatAngle(baseAngle) : '—'}
+                    </Text>
+                  </View>
+                  <View style={styles.detailItem}>
+                    <Text style={styles.detailLabel}>Top Angle</Text>
+                    <Text style={styles.detailValue}>
+                      {topAngle !== null ? formatAngle(topAngle) : '—'}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Formula note */}
+                <View style={styles.formulaBox}>
+                  <Text style={styles.formulaText}>
+                    h = d × (tan(θ_top) − tan(θ_base))
+                  </Text>
+                </View>
+
+                {/* Reset */}
+                <TouchableOpacity
+                  style={styles.resetButton}
+                  onPress={handleReset}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.resetButtonText}>New Measurement</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* ── Sensor warning ────────────────────────────────────── */}
+            {!sensorAvailable && (
+              <View style={styles.warningBox}>
+                <Text style={styles.warningText}>
+                  ⚠️ Motion sensors not available on this device. Angle
+                  measurement requires accelerometer access.
+                </Text>
+              </View>
+            )}
           </Animated.View>
         </TouchableOpacity>
       </ScrollView>
@@ -883,6 +931,180 @@ const styles = StyleSheet.create({
     marginTop: 4,
     letterSpacing: 2,
     textTransform: 'uppercase',
+  },
+
+  // ── Diagram ──────────────────────────────────────────────────
+  diagramBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.surfaceLight,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+    height: 180,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  diagramPerson: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 40,
+    zIndex: 2,
+  },
+  diagramEmoji: {
+    fontSize: 24,
+    marginBottom: 4,
+  },
+  diagramPersonLabel: {
+    fontSize: 10,
+    color: COLORS.textDim,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  diagramLines: {
+    flex: 1,
+    height: '100%',
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  diagramSightLineTop: {
+    position: 'absolute',
+    top: '30%',
+    left: 10,
+    right: 0,
+    height: 1,
+    backgroundColor: COLORS.textDim,
+    transform: [{ rotate: '-15deg' }],
+  },
+  diagramSightLineBottom: {
+    position: 'absolute',
+    bottom: '30%',
+    left: 10,
+    right: 0,
+    height: 1,
+    backgroundColor: COLORS.textDim,
+    transform: [{ rotate: '15deg' }],
+  },
+  diagramDistanceLine: {
+    borderBottomWidth: 1,
+    borderColor: COLORS.accent,
+    borderStyle: 'dashed',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  diagramDistanceBadge: {
+    backgroundColor: COLORS.surface,
+    color: COLORS.accent,
+    fontSize: 10,
+    fontWeight: '700',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+    position: 'absolute',
+  },
+  diagramAnglesContainer: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingLeft: 10,
+  },
+  diagramAngleTopBox: {
+    alignItems: 'flex-start',
+    justifyContent: 'flex-end',
+    flex: 1,
+    paddingBottom: 20,
+  },
+  diagramAngleBottomBox: {
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    flex: 1,
+    paddingTop: 20,
+  },
+  diagramAngleBadgeTop: {
+    backgroundColor: COLORS.surface,
+    color: COLORS.text,
+    fontSize: 9,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  diagramAngleBadgeBottom: {
+    backgroundColor: COLORS.surface,
+    color: COLORS.text,
+    fontSize: 9,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  diagramObjectWrap: {
+    height: '90%',
+    width: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  diagramHeightTotal: {
+    position: 'absolute',
+    left: -40,
+    top: '40%',
+    backgroundColor: COLORS.success,
+    color: COLORS.bg,
+    fontSize: 10,
+    fontWeight: '800',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    zIndex: 3,
+  },
+  diagramHeightTop: {
+    position: 'absolute',
+    right: -30,
+    top: '15%',
+    backgroundColor: COLORS.surfaceLight,
+    color: COLORS.text,
+    fontSize: 9,
+    fontWeight: '600',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    zIndex: 3,
+  },
+  diagramHeightBottom: {
+    position: 'absolute',
+    right: -30,
+    bottom: '15%',
+    backgroundColor: COLORS.surfaceLight,
+    color: COLORS.text,
+    fontSize: 9,
+    fontWeight: '600',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    zIndex: 3,
+  },
+  diagramWall: {
+    width: 32,
+    height: '100%',
+    backgroundColor: COLORS.successDim,
+    borderWidth: 1,
+    borderColor: COLORS.success,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // ── Details Grid ─────────────────────────────────────────────
